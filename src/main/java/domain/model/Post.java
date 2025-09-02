@@ -6,6 +6,9 @@ public class Post {
     private String title;
     private String body;
 
+    public Post(){
+    }
+
     public Post(Integer id, Integer userId, String title, String body) {
         this.id = id;
         this.userId = userId;

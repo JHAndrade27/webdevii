@@ -13,7 +13,6 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 
 import main.java.domain.model.Post;
 
-
 // https://mvnrepository.com/artifact/com.fasterxml.jackson.core/jackson-annotations/2.19.2
 // https://mvnrepository.com/artifact/com.fasterxml.jackson.core/jackson-core/2.19.2
 // https://mvnrepository.com/artifact/com.fasterxml.jackson.core/jackson-databind/2.19.2
@@ -25,7 +24,7 @@ public class Application {
         return mapper.writeValueAsString(object);
     }
 
-    public Post fetchPost(Integer id) throws IOException{
+    public Post fetchPost(Integer id) throws IOException {
         URL url = URI.create("https://jsonplaceholder.typicode.com/posts/" + id).toURL();
         HttpURLConnection con = (HttpURLConnection) url.openConnection();
         con.setRequestMethod("GET");
@@ -43,30 +42,64 @@ public class Application {
         con.setRequestMethod("POST");
         con.setDoOutput(true);
         con.setRequestProperty("Content-Type", "application/json; charset=UTF-8'");
-        con.setConnectTimeout(5000); 
+        con.setConnectTimeout(5000);
         con.setReadTimeout(5000);
 
         try (OutputStream os = con.getOutputStream();
-        BufferedWriter writer = new BufferedWriter(new OutputStreamWriter(os, "UTF-8"))) {
+                BufferedWriter writer = new BufferedWriter(new OutputStreamWriter(os, "UTF-8"))) {
             writer.write(mapper.writeValueAsString(post));
             writer.flush();
         }
+        return con.getResponseCode();
 
+    }
+
+    public int updatePost(Post post) throws IOException {
+        URL url = URI.create("https://jsonplaceholder.typicode.com/posts/" + post.getId()).toURL();
+        HttpURLConnection con = (HttpURLConnection) url.openConnection();
+        con.setRequestMethod("PUT");
+        con.setDoOutput(true);
+        con.setRequestProperty("Content-Type", "application/json; charset=UTF-8'");
+        con.setConnectTimeout(5000);
+        con.setReadTimeout(5000);
+        try (OutputStream os = con.getOutputStream();
+                BufferedWriter writer = new BufferedWriter(new OutputStreamWriter(os, "UTF-8"))) {
+            writer.write(mapper.writeValueAsString(post));
+            writer.flush();
+        }
+        return con.getResponseCode();
+
+    }
+
+    public int deletePost(int postId) throws IOException {
+        URL url = URI.create("https://jsonplaceholder.typicode.com/posts/" + postId).toURL();
+        HttpURLConnection con = (HttpURLConnection) url.openConnection();
+        con.setRequestMethod("DELETE");
+        con.setConnectTimeout(5000);
+        con.setReadTimeout(5000);
         con.connect();
         return con.getResponseCode();
     }
 
-    public int updatePost(int postId) {
-
-    }
-
     public static void main(String[] args) throws IOException {
         Application app = new Application();
+
         Post post = app.fetchPost(10);
         System.out.println(app.writeObjectAsStringJson(post));
 
         Post novoPost = new Post(101, 12345, "Teste title", "teste body");
-        int statusCode = app.createPost(novoPost);
-        System.out.println(statusCode);
+        int statusCodeCreate = app.createPost(novoPost);
+        System.out.println("Status Code (Create): " + statusCodeCreate);
+
+        Post postParaAtualizar = new Post(10, 54321, "Novo Título Atualizado", "Novo corpo atualizado.");
+        int statusCodeUpdate = app.updatePost(postParaAtualizar);
+        System.out.println("Status Code (Update): " + statusCodeUpdate);
+
+        Post postAtualizado = app.fetchPost(10);
+        System.out.println(app.writeObjectAsStringJson(postAtualizado));
+
+        int statusCodeDelete = app.deletePost(101);
+        System.out.println("Status Code (Delete): " + statusCodeDelete);
     }
+
 }
